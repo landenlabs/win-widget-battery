@@ -170,6 +170,7 @@
                         <RowDefinition Height="30"/>
                         <RowDefinition Height="30"/>
                         <RowDefinition Height="30"/>
+                        <RowDefinition Height="30"/>
                     </Grid.RowDefinitions>
 
                     <!-- Header -->
@@ -238,6 +239,14 @@
                                Text="Device Batteries" Foreground="#FFA6ADC8" VerticalAlignment="Center"/>
                     <CheckBox  Grid.Row="9" Grid.Column="1"
                                IsChecked="{Binding ShowDeviceBatteries, Mode=TwoWay}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <!-- Power Drain -->
+                    <TextBlock Grid.Row="10" Grid.Column="0"
+                               Text="Power Drain" Foreground="#FFA6ADC8" VerticalAlignment="Center"
+                               ToolTip="Battery drain in watts, and whether the CPU or everything else uses most of it"/>
+                    <CheckBox  Grid.Row="10" Grid.Column="1"
+                               IsChecked="{Binding ShowPowerDrain, Mode=TwoWay}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                 </Grid>

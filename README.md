@@ -48,10 +48,12 @@ A lightweight Windows desktop widget that displays real-time battery status as a
 ## Features
 
 - **Real-time battery monitoring** — percentage, charging state, and estimated time remaining
+- **Energy saver indicator** — green leaf on the battery icon, plus status text and tray tooltip, while Windows energy saver is on
 - **Color-coded status bar** — green (charging or ≥50%), yellow (20–49%), red (<20%)
 - **Power menu** — the power button beside the bar offers shutdown, sleep, reboot, update and shutdown, and update and reboot
 - **Device batteries** — shows Bluetooth and connected device battery levels
 - **Sleep countdown** — optional "Sleep in …" line showing how long until the PC sleeps or hibernates from inactivity
+- **Power drain** — optional "Drain 9.2 W (cpu 61%)" line showing the battery drain and whether the CPU or everything else uses most of it
 - **Resizable** — drag a bottom corner to scale the widget (text and bar scale together)
 - **Transparent overlay** — sits directly on the desktop wallpaper, no taskbar clutter
 - **Drag to reposition** — click and drag the widget anywhere on the desktop *(Windows 11)*
@@ -185,6 +187,7 @@ Each component can be toggled on or off independently:
 | Time Remaining | Estimated time left on battery |
 | Sleep Countdown | Time until the PC sleeps or hibernates from inactivity (off by default) |
 | Device Batteries | Bluetooth / connected device battery levels |
+| Power Drain | Battery drain in watts and its largest part: `cpu` (includes integrated graphics) or `other` (screen, Wi-Fi, SSD, discrete GPU). Averaged over 60 s; the CPU share needs a PC with Windows energy meters (off by default) |
 
 ### Widget Position
 
@@ -267,6 +270,9 @@ WinWidgetBattery/
 │   ├── DesktopService.cs       # Wallpaper embed / Win32 window helpers
 │   ├── DeviceBatteryService.cs # Bluetooth / connected device battery polling
 │   ├── DisplayService.cs       # Per-monitor position save/restore
+│   ├── EnergySaverMonitor.cs   # Windows 11 energy saver status notification
+│   ├── PowerDrainCalculator.cs # Power-drain averaging and text (unit tested)
+│   ├── PowerDrainService.cs    # Battery drain + CPU energy meter sampling
 │   ├── PowerInfoService.cs     # Idle time + power-plan sleep/hibernate timeouts (sleep countdown)
 │   ├── WidgetGeometry.cs       # Pure drag / resize / on-screen math (unit tested)
 │   ├── SettingsService.cs      # JSON settings persistence

@@ -4,8 +4,12 @@ using WinWidgetBattery.Models;
 
 namespace WinWidgetBattery.Services;
 
-public class BatteryService
+public class BatteryService : IDisposable
 {
+    private readonly EnergySaverMonitor _energySaver = new();
+
+    public void Dispose() => _energySaver.Dispose();
+
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetSystemPowerStatus(out SystemPowerStatus sps);
 
@@ -32,6 +36,8 @@ public class BatteryService
                 bool noBattery = status.BatteryLifePercent == 255 || (status.BatteryFlag & 0x80) != 0;
                 info.HasBattery  = !noBattery;
                 info.IsCharging  = status.ACLineStatus == 1;
+                // SystemStatusFlag covers Windows versions without the newer status.
+                info.IsEnergySaver = _energySaver.IsOn ?? status.SystemStatusFlag == 1;
 
                 if (noBattery)
                 {

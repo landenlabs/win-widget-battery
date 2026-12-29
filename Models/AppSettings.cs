@@ -8,6 +8,7 @@ public class BatteryInfo
     public bool HasBattery { get; set; } = true;
     public int BatteryPercentage { get; set; }
     public bool IsCharging { get; set; }
+    public bool IsEnergySaver { get; set; }
     public string Status { get; set; } = string.Empty;
     public TimeSpan? TimeRemaining { get; set; }
 
@@ -65,6 +66,7 @@ public class WidgetSettings
     public bool ShowStatusText { get; set; } = true;
     public bool ShowTimeRemaining { get; set; } = true;
     public bool ShowIdleCountdown { get; set; } = false;
+    public bool ShowPowerDrain { get; set; } = false;
     public bool ShowDeviceBatteries { get; set; } = true;
     public bool EmbedInWallpaper { get; set; } = true;
     public string BackgroundColor { get; set; } = "#1E1E2E";

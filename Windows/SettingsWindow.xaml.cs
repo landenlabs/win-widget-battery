@@ -159,6 +159,13 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         set { _showDeviceBatteries = value; OnPropertyChanged(); LivePreviewVisibility(); }
     }
 
+    private bool _showPowerDrain;
+    public bool ShowPowerDrain
+    {
+        get => _showPowerDrain;
+        set { _showPowerDrain = value; OnPropertyChanged(); LivePreviewVisibility(); }
+    }
+
     // ── Originals for Cancel restore ────────────────────────────────────────
 
     private readonly string _origBgColor;
@@ -194,6 +201,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
     private readonly bool _origShowTimeRemaining;
     private readonly bool _origShowIdleCountdown;
     private readonly bool _origShowDeviceBatteries;
+    private readonly bool _origShowPowerDrain;
 
     // ── Constructor ──────────────────────────────────────────────────────────
 
@@ -226,6 +234,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         _origShowTimeRemaining    = widget.ShowTimeRemaining;
         _origShowIdleCountdown    = widget.ShowIdleCountdown;
         _origShowDeviceBatteries  = widget.ShowDeviceBatteries;
+        _origShowPowerDrain       = widget.ShowPowerDrain;
 
         // Load working copies
         _bgColorHex        = _origBgColor;
@@ -243,6 +252,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         _showTimeRemaining    = widget.ShowTimeRemaining;
         _showIdleCountdown    = widget.ShowIdleCountdown;
         _showDeviceBatteries  = widget.ShowDeviceBatteries;
+        _showPowerDrain       = widget.ShowPowerDrain;
 
         OnPropertyChanged(nameof(BgColorHex));
         OnPropertyChanged(nameof(BgColorBrush));
@@ -261,6 +271,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         OnPropertyChanged(nameof(ShowTimeRemaining));
         OnPropertyChanged(nameof(ShowIdleCountdown));
         OnPropertyChanged(nameof(ShowDeviceBatteries));
+        OnPropertyChanged(nameof(ShowPowerDrain));
 
         UpdateColorHexLabel();
         UpdateBarBgColorHexLabel();
@@ -332,7 +343,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         _livePreviewTarget?.ApplyVisibilitySettings(
             _showTitle, _showBatteryIcon, _showPercentage,
             _showColorBar, _showStatusText, _showTimeRemaining,
-            _showIdleCountdown, _showDeviceBatteries);
+            _showIdleCountdown, _showDeviceBatteries, _showPowerDrain);
     }
 
     private void UpdateColorHexLabel()
@@ -488,6 +499,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         _widget.ShowTimeRemaining    = _showTimeRemaining;
         _widget.ShowIdleCountdown    = _showIdleCountdown;
         _widget.ShowDeviceBatteries  = _showDeviceBatteries;
+        _widget.ShowPowerDrain       = _showPowerDrain;
 
         int posX = (int)Math.Round(_editPosX), posY = (int)Math.Round(_editPosY);
         var config = DisplayService.GetCurrentDisplayConfiguration();
@@ -529,7 +541,7 @@ public partial class SettingsWindow : Window, INotifyPropertyChanged
         _livePreviewTarget?.ApplyVisibilitySettings(
             _origShowTitle, _origShowBatteryIcon, _origShowPercentage,
             _origShowColorBar, _origShowStatusText, _origShowTimeRemaining,
-            _origShowIdleCountdown, _origShowDeviceBatteries);
+            _origShowIdleCountdown, _origShowDeviceBatteries, _origShowPowerDrain);
         _livePreviewTarget?.MoveTo(_origPosX, _origPosY);
     }
 

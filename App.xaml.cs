@@ -16,6 +16,7 @@ public partial class App : System.Windows.Application
     private readonly BatteryService _batteryService = new();
     private readonly DeviceBatteryService _deviceBatteryService = new();
     private readonly PowerInfoService _powerInfoService = new();
+    private readonly PowerDrainService _powerDrainService = new();
 
     public static AppSettings Settings { get; private set; } = new();
 
@@ -59,6 +60,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _trayIcon?.Dispose();
+        _batteryService.Dispose();
         // Only the instance that acquired the mutex may release it (ReleaseMutex throws otherwise).
         if (_ownsMutex)
             _mutex?.ReleaseMutex();
@@ -68,7 +70,7 @@ public partial class App : System.Windows.Application
 
     private void CreateAndShowWidget(WidgetSettings settings)
     {
-        var window = new WidgetWindow(settings, _batteryService, _deviceBatteryService, _powerInfoService);
+        var window = new WidgetWindow(settings, _batteryService, _deviceBatteryService, _powerInfoService, _powerDrainService);
         _widgetWindows.Add(window);
         window.Show();
     }

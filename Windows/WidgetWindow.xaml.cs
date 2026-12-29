@@ -15,6 +15,7 @@ public partial class WidgetWindow : Window
     private readonly BatteryService _batteryService;
     private readonly DeviceBatteryService _deviceBatteryService;
     private readonly PowerInfoService _powerInfoService;
+    private readonly PowerDrainService _powerDrainService;
     private System.Windows.Threading.DispatcherTimer? _updateTimer;
     private System.Windows.Threading.DispatcherTimer? _displayCheckTimer;
     private DisplayConfiguration _currentDisplayConfiguration;
@@ -25,6 +26,7 @@ public partial class WidgetWindow : Window
     // Tracks whether this widget has called DeviceBatteryService.Start(),
     // so we always pair every Start() with exactly one Stop().
     private bool _deviceBatteryServiceStarted;
+    private bool _powerDrainServiceStarted;   // also means the row is shown
 
     private bool _isEmbedded;
 
@@ -60,7 +62,8 @@ public partial class WidgetWindow : Window
     private double DpiY => VisualTreeHelper.GetDpi(this).DpiScaleY;
 
     public WidgetWindow(WidgetSettings settings, BatteryService batteryService,
-        DeviceBatteryService deviceBatteryService, PowerInfoService powerInfoService)
+        DeviceBatteryService deviceBatteryService, PowerInfoService powerInfoService,
+        PowerDrainService powerDrainService)
     {
         InitializeComponent();
 
@@ -71,6 +74,7 @@ public partial class WidgetWindow : Window
         _batteryService = batteryService;
         _deviceBatteryService = deviceBatteryService;
         _powerInfoService = powerInfoService;
+        _powerDrainService = powerDrainService;
 
         _bgColorHex = string.IsNullOrEmpty(settings.BackgroundColor) ? "#1E1E2E" : settings.BackgroundColor;
         _bgOpacity = settings.BackgroundOpacity > 0 ? settings.BackgroundOpacity : 0.80;
@@ -228,7 +232,12 @@ public partial class WidgetWindow : Window
         {
             BatteryIconText.Text = batteryInfo.GetStatusEmoji();
             BatteryPercentText.Text = batteryInfo.HasBattery ? $" {batteryInfo.BatteryPercentage}%" : " --";
-            StatusText.Text = $"Status: {batteryInfo.Status}";
+            var badgeVisibility = batteryInfo.IsEnergySaver ? Visibility.Visible : Visibility.Collapsed;
+            bool energySaverChanged = EnergySaverBadge.Visibility != badgeVisibility;
+            EnergySaverBadge.Visibility = badgeVisibility;
+            StatusText.Text = batteryInfo.IsEnergySaver
+                ? $"Status: {batteryInfo.Status} · Energy saver"
+                : $"Status: {batteryInfo.Status}";
 
             if (_settings.ShowTimeRemaining)
             {
@@ -268,6 +277,8 @@ public partial class WidgetWindow : Window
                 IdleCountdownText.Visibility = Visibility.Collapsed;
             }
 
+            bool drainTextChanged = UpdatePowerDrainText();
+
             var percentage = batteryInfo.HasBattery ? batteryInfo.BatteryPercentage / 100.0 : 0.0;
             BatteryBar.Width = 78 * percentage;
             BatteryBar.Background = batteryInfo.GetStatusColor();
@@ -277,7 +288,23 @@ public partial class WidgetWindow : Window
             DeviceBatteriesSection.Visibility =
                 _settings.ShowDeviceBatteries && devices.Count > 0
                     ? Visibility.Visible : Visibility.Collapsed;
+
+            // These lines change length, which can change the widget width.
+            if (energySaverChanged || drainTextChanged)
+                RefreshEmbeddedSize();
         });
+    }
+
+    /// <summary>Shows the latest power-drain reading; returns true when the line changed.</summary>
+    private bool UpdatePowerDrainText()
+    {
+        if (!_powerDrainServiceStarted) return false;
+        var reading = _powerDrainService.Current;
+        string text = reading?.Text ?? "Drain: measuring…";
+        PowerDrainText.ToolTip = reading?.ToolTip;
+        if (PowerDrainText.Text == text) return false;
+        PowerDrainText.Text = text;
+        return true;
     }
 
     // ── Font scale ───────────────────────────────────────────────────────────
@@ -293,6 +320,7 @@ public partial class WidgetWindow : Window
         _currentFontScale = percent;
         double factor = Math.Max(0.25, percent / 100.0);
         BatteryIconText.FontSize = Math.Max(8, 24 * factor);
+        EnergySaverBadge.Width = EnergySaverBadge.Height = Math.Max(6, 14 * factor);
         BatteryPercentText.FontSize = Math.Max(8, 24 * factor);
         PowerButton.FontSize = Math.Max(8, 16 * factor);
         PowerButton.Width = PowerButton.Height = Math.Max(14, 26 * factor);
@@ -300,16 +328,17 @@ public partial class WidgetWindow : Window
         StatusText.FontSize = Math.Max(8, 19 * factor);
         TimeRemainingText.FontSize = Math.Max(8, 19 * factor);
         IdleCountdownText.FontSize = Math.Max(8, 19 * factor);
+        PowerDrainText.FontSize = Math.Max(8, 19 * factor);
         TitleText.FontSize = Math.Max(6, 11 * factor);
         DeviceBatteriesList.FontSize = Math.Max(8, 11 * factor);
     }
 
     public void ApplyVisibilitySettings(bool showTitle, bool showBatteryIcon, bool showPercentage,
         bool showColorBar, bool showStatusText, bool showTimeRemaining, bool showIdleCountdown,
-        bool showDeviceBatteries)
+        bool showDeviceBatteries, bool showPowerDrain)
     {
         TitleSection.Visibility        = showTitle       ? Visibility.Visible : Visibility.Collapsed;
-        BatteryIconText.Visibility     = showBatteryIcon ? Visibility.Visible : Visibility.Collapsed;
+        BatteryIconGroup.Visibility    = showBatteryIcon ? Visibility.Visible : Visibility.Collapsed;
         BatteryPercentText.Visibility  = showPercentage  ? Visibility.Visible : Visibility.Collapsed;
         BatteryBarContainer.Visibility = showColorBar    ? Visibility.Visible : Visibility.Collapsed;
         StatusText.Visibility          = showStatusText  ? Visibility.Visible : Visibility.Collapsed;
@@ -319,6 +348,20 @@ public partial class WidgetWindow : Window
         if (!showIdleCountdown)
             IdleCountdownText.Visibility = Visibility.Collapsed;
         // showIdleCountdown=true: UpdateBatteryDisplay manages visibility
+
+        // Sampling runs only while a widget shows the row.
+        if (showPowerDrain && !_powerDrainServiceStarted)
+        {
+            _powerDrainService.Start();
+            _powerDrainServiceStarted = true;
+            UpdatePowerDrainText();
+        }
+        else if (!showPowerDrain && _powerDrainServiceStarted)
+        {
+            _powerDrainService.Stop();
+            _powerDrainServiceStarted = false;
+        }
+        PowerDrainText.Visibility = showPowerDrain ? Visibility.Visible : Visibility.Collapsed;
 
         // Keep the device-service ref count in sync with the toggle.
         if (showDeviceBatteries && !_deviceBatteryServiceStarted) {
@@ -340,7 +383,7 @@ public partial class WidgetWindow : Window
     private void ApplyVisibilitySettings() =>
         ApplyVisibilitySettings(_settings.ShowTitle, _settings.ShowBatteryIcon, _settings.ShowPercentage,
             _settings.ShowColorBar, _settings.ShowStatusText, _settings.ShowTimeRemaining,
-            _settings.ShowIdleCountdown, _settings.ShowDeviceBatteries);
+            _settings.ShowIdleCountdown, _settings.ShowDeviceBatteries, _settings.ShowPowerDrain);
 
     // ── Hover ────────────────────────────────────────────────────────────────
 
@@ -552,7 +595,7 @@ public partial class WidgetWindow : Window
         if (source is not DependencyObject element) return false;
         while (element != null)
         {
-            if (element == BatteryIconText) return true;
+            if (element == BatteryIconGroup) return true;
             element = VisualTreeHelper.GetParent(element);
         }
         return false;
@@ -703,6 +746,11 @@ public partial class WidgetWindow : Window
         if (_deviceBatteryServiceStarted) {
             _deviceBatteryService.Stop();
             _deviceBatteryServiceStarted = false;
+        }
+        if (_powerDrainServiceStarted)
+        {
+            _powerDrainService.Stop();
+            _powerDrainServiceStarted = false;
         }
 
         base.OnClosed(e);

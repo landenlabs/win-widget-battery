@@ -92,9 +92,10 @@ public class TrayIconService : IDisposable
             _currentIconKey  = key;
         }
 
-        _notifyIcon.Text = info.HasBattery
+        string text = info.HasBattery
             ? $"Battery Widget — {info.BatteryPercentage}%"
             : "Battery Widget";
+        _notifyIcon.Text = info.IsEnergySaver ? $"{text} (Energy saver)" : text;
     }
 
     // 100% (or no battery) → original battery.png; otherwise color by level.

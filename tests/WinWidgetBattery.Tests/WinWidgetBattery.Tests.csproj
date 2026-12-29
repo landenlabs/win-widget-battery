@@ -2,8 +2,8 @@
 
   <!--
     Unit tests for the pure widget geometry (drag, resize, hit-testing, on-screen recovery,
-    monitor fingerprint). WidgetGeometry.cs has no WPF/WinForms dependencies, so it is compiled
-    straight into this project instead of referencing the WinExe.
+    monitor fingerprint) and the power-drain text. Those files have no WPF/WinForms dependencies, so
+    they are compiled straight into this project instead of referencing the WinExe.
 
     xUnit v3 builds the tests as a self-running exe (bin\...\WinWidgetBattery.Tests.exe), so they
     can run in-process; build.bat does that. "dotnet test" still works for VS Test Explorer / CI.
@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Compile Include="..\..\Services\WidgetGeometry.cs" Link="Shared\WidgetGeometry.cs" />
+    <Compile Include="..\..\Services\PowerDrainCalculator.cs" Link="Shared\PowerDrainCalculator.cs" />
   </ItemGroup>
 
   <ItemGroup>
