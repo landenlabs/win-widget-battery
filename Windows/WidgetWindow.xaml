@@ -40,6 +40,22 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Opened by a left click on PowerButton -->
+        <ContextMenu x:Key="PowerMenu" Background="#FF1E1E2E" BorderBrush="#FF454570">
+            <ContextMenu.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="Foreground" Value="#FFCDD6F4"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                </Style>
+            </ContextMenu.Resources>
+            <MenuItem Header="Shutdown"             Click="Shutdown_Click"/>
+            <MenuItem Header="Sleep"                Click="Sleep_Click"/>
+            <MenuItem Header="Reboot"               Click="Reboot_Click"/>
+            <Separator Background="#FF454570"/>
+            <MenuItem Header="Update and shutdown"  Click="UpdateAndShutdown_Click"/>
+            <MenuItem Header="Update and reboot"    Click="UpdateAndReboot_Click"/>
+        </ContextMenu>
     </Window.Resources>
 
     <Window.ContextMenu>
@@ -118,6 +134,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Battery icon + percentage (single row with the bar) -->
@@ -147,6 +164,18 @@
                                 Width="78"/>
                     </Border>
                 </StackPanel>
+
+                <!-- Power menu button (E7E8 = PowerButton glyph) -->
+                <Button x:Name="PowerButton" Grid.Column="2"
+                        Style="{StaticResource IconButtonStyle}"
+                        Content="&#xE7E8;"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                        Width="26" Height="26" FontSize="16"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        ToolTip="Power"
+                        AutomationProperties.Name="Power"
+                        Click="PowerButton_Click"/>
             </Grid>
 
             <!-- Device battery rows -->

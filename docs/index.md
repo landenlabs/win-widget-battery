@@ -39,6 +39,7 @@ Windows 10 or 11, x64 or ARM64. No .NET runtime needed.
 | --- | --- |
 | Hover | Shows the Settings (⚙) and About (?) buttons |
 | Click the battery icon | Opens the battery page in Windows Settings |
+| Click the power button | Menu: shutdown, sleep, reboot, update and shutdown, update and reboot |
 | Drag the widget | Moves it (Windows 11; on Windows 10 use the position map in Settings) |
 | Drag a bottom corner | Resizes it (scales the text) |
 | Right-click | Usage, Settings, About, Remove, Exit |

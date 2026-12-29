@@ -49,6 +49,7 @@ A lightweight Windows desktop widget that displays real-time battery status as a
 
 - **Real-time battery monitoring** — percentage, charging state, and estimated time remaining
 - **Color-coded status bar** — green (charging or ≥50%), yellow (20–49%), red (<20%)
+- **Power menu** — the power button beside the bar offers shutdown, sleep, reboot, update and shutdown, and update and reboot
 - **Device batteries** — shows Bluetooth and connected device battery levels
 - **Sleep countdown** — optional "Sleep in …" line showing how long until the PC sleeps or hibernates from inactivity
 - **Resizable** — drag a bottom corner to scale the widget (text and bar scale together)

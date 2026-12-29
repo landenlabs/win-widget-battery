@@ -294,6 +294,8 @@ public partial class WidgetWindow : Window
         double factor = Math.Max(0.25, percent / 100.0);
         BatteryIconText.FontSize = Math.Max(8, 24 * factor);
         BatteryPercentText.FontSize = Math.Max(8, 24 * factor);
+        PowerButton.FontSize = Math.Max(8, 16 * factor);
+        PowerButton.Width = PowerButton.Height = Math.Max(14, 26 * factor);
         // Message lines at ~80% of the main 24px font for readability.
         StatusText.FontSize = Math.Max(8, 19 * factor);
         TimeRemainingText.FontSize = Math.Max(8, 19 * factor);
@@ -633,6 +635,35 @@ public partial class WidgetWindow : Window
 
     private void BatteryUsage_Click(object sender, RoutedEventArgs e)
         => Process.Start(new ProcessStartInfo("ms-settings:batterysaver") { UseShellExecute = true });
+
+    // ── Power menu ───────────────────────────────────────────────────────────
+
+    private void PowerButton_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = (System.Windows.Controls.ContextMenu)FindResource("PowerMenu");
+        menu.PlacementTarget = PowerButton;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    private void Shutdown_Click(object sender, RoutedEventArgs e) => RunPowerAction(PowerAction.Shutdown);
+    private void Sleep_Click(object sender, RoutedEventArgs e) => RunPowerAction(PowerAction.Sleep);
+    private void Reboot_Click(object sender, RoutedEventArgs e) => RunPowerAction(PowerAction.Reboot);
+    private void UpdateAndShutdown_Click(object sender, RoutedEventArgs e) => RunPowerAction(PowerAction.UpdateAndShutdown);
+    private void UpdateAndReboot_Click(object sender, RoutedEventArgs e) => RunPowerAction(PowerAction.UpdateAndReboot);
+
+    private static async void RunPowerAction(PowerAction action)
+    {
+        try
+        {
+            await PowerActionService.ExecuteAsync(action);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Power action failed",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
